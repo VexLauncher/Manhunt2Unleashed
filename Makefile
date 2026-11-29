@@ -5,8 +5,8 @@
 #   make test       build and run the verification suite
 #   make windows    cross-compile the Windows x64 executable (needs mingw-w64)
 #
-# The runtime is portable C++17. The Win32/DirectSound host layer in
-# src/host_win32.cpp is compiled only for Windows targets.
+# The runtime is portable C++17. The Win32 host layer in src/main_win32.cpp
+# is compiled only for Windows targets.
 
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable
@@ -59,14 +59,22 @@ $(BUILD)/m2r-recompile: $(TOOL_OBJ) $(BUILD)/libm2r.a
 $(BUILD)/test_runtime: tests/test_runtime.cpp $(BUILD)/libm2r.a | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INCLUDES) tests/test_runtime.cpp $(BUILD)/libm2r.a -o $@ $(LDFLAGS) $(LIBS)
 
-$(BUILD)/test_recompile: tests/test_recompile.cpp $(BUILD)/libm2r.a | $(BUILD)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) tests/test_recompile.cpp $(BUILD)/libm2r.a -o $@ $(LDFLAGS) $(LIBS)
+$(BUILD)/test/synth.elf: tests/make_test_elf.py | $(BUILD)
+	@mkdir -p $(BUILD)/test
+	python3 tests/make_test_elf.py $@
 
-test: $(BUILD)/test_runtime $(BUILD)/test_recompile $(BUILD)/m2r-recompile
+$(BUILD)/test/synth_gen.cpp: $(BUILD)/test/synth.elf $(BUILD)/m2r-recompile
+	$(BUILD)/m2r-recompile $(BUILD)/test/synth.elf $@
+
+$(BUILD)/diff_test: tests/diff_harness.cpp $(BUILD)/test/synth_gen.cpp $(BUILD)/libm2r.a | $(BUILD)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) tests/diff_harness.cpp $(BUILD)/test/synth_gen.cpp $(BUILD)/libm2r.a -o $@ $(LDFLAGS) $(LIBS)
+
+test: $(BUILD)/test_runtime $(BUILD)/diff_test
+	@mkdir -p $(BUILD)/test
 	@echo "=== runtime subsystem tests ==="
 	@$(BUILD)/test_runtime
-	@echo "=== recompiler differential tests ==="
-	@$(BUILD)/test_recompile
+	@echo "=== recompiler differential test ==="
+	@$(BUILD)/diff_test $(BUILD)/test/synth.elf
 
 # ---------------------------------------------------------------- windows
 
@@ -75,9 +83,9 @@ test: $(BUILD)/test_runtime $(BUILD)/test_recompile $(BUILD)/m2r-recompile
 windows:
 	@mkdir -p $(BUILD)/win
 	x86_64-w64-mingw32-g++ -std=c++17 -O2 -DWIN32_LEAN_AND_MEAN \
-		-Iruntime $(RUNTIME_SRC) src/main_win32.cpp \
+		-Iruntime -Isrc $(RUNTIME_SRC) src/config.cpp src/main_win32.cpp \
 		-static -static-libgcc -static-libstdc++ \
-		-lgdi32 -ldsound -lwinmm -lole32 -lxinput \
+		-lgdi32 -lwinmm -lole32 -luser32 -lshell32 \
 		-o $(BUILD)/win/Manhunt2Reborn.exe
 	@echo "built $(BUILD)/win/Manhunt2Reborn.exe"
 
