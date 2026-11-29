@@ -95,14 +95,15 @@ static void test_mmi(void)
     CHECK((c->rhi[3] >> 32) == 0, "mmi: paddw high register top word");
 
     /* paddh: eight signed 16-bit lanes, covering the halfword path. */
-    c->r[20]   = 0x0002000100000002ULL;   /* halfwords (lo->hi): 2, 1, 2, 0 */
+    c->r[20]   = 0x0005000300010002ULL;   /* halfwords (lo->hi): 2, 1, 3, 5 */
     c->rhi[20] = 0;
-    c->r[21]   = 0x0001000100000001ULL;
+    c->r[21]   = 0x0001000100010001ULL;   /* halfwords (lo->hi): 1, 1, 1, 1 */
     c->rhi[21] = 0;
     ee_paddh(c, 22, 20, 21);
     CHECK((c->r[22] & 0xFFFF) == 3, "mmi: paddh low halfword 2+1=3");
     CHECK(((c->r[22] >> 16) & 0xFFFF) == 2, "mmi: paddh second halfword 1+1=2");
-    CHECK(((c->r[22] >> 32) & 0xFFFF) == 3, "mmi: paddh third halfword 2+1=3");
+    CHECK(((c->r[22] >> 32) & 0xFFFF) == 4, "mmi: paddh third halfword 3+1=4");
+    CHECK(((c->r[22] >> 48) & 0xFFFF) == 6, "mmi: paddh top halfword 5+1=6");
 
     /* psubw: 32-bit word subtraction, including a negative result. */
     c->r[4] = 0x0005000500050005ULL;
