@@ -10,7 +10,7 @@
 
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable
-INCLUDES  = -Iruntime
+INCLUDES  = -Iruntime -Isrc
 LDFLAGS   ?=
 LIBS      = -lm
 
@@ -47,7 +47,12 @@ $(OBJ)/%.o: runtime/%.cpp | $(OBJ)
 $(OBJ)/recompile.o: tools/recompiler/recompile.cpp | $(OBJ)
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD)/libm2r.a: $(RUNTIME_OBJ)
+# The portable config/keybind layer lives in src/ but is part of the library so
+# the tests and the Windows host share exactly the same parser.
+$(OBJ)/config.o: src/config.cpp | $(OBJ)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD)/libm2r.a: $(RUNTIME_OBJ) $(OBJ)/config.o
 	@mkdir -p $(BUILD)
 	ar rcs $@ $^
 
