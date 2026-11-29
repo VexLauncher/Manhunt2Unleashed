@@ -62,6 +62,11 @@ void gs_reset(GS* gs);
 void gs_write_privileged(GS* gs, u32 reg, u64 value);
 u64  gs_read_privileged(GS* gs, u32 reg);
 
+/* Direct write to a GS register by register id (0x00..0x7F). This is the
+ * path used by the EE's memory-mapped GIF register window at 0x12001000,
+ * as opposed to gs_write_gif() which parses a DMA packet stream. */
+void gs_write_register(GS* gs, u32 reg, u64 value);
+
 /* GIF packet data: an address plus 128 bits of data. */
 void gs_write_gif(GS* gs, u32 addr, u64 lo, u64 hi);
 

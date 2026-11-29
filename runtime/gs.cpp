@@ -218,7 +218,7 @@ static void gs_emit_vertex(GS* gs, const GSVertex* v)
 
 /* --------------------------------------------------------- register writes */
 
-static void gs_write_register(GS* gs, u32 reg, u64 value)
+void gs_write_register(GS* gs, u32 reg, u64 value)
 {
     if (reg >= GS_REG_COUNT / 8) return;
 

@@ -617,7 +617,7 @@ static void gif_process(EE_Core* c)
             memmove(g_gif.fifo, g_gif.fifo + 2, (g_gif.count - 2) * sizeof(u32));
             g_gif.count -= 2;
             (void)need;
-            gs_write_gif(c->gs, reg, value);
+            gs_write_register(c->gs, reg, value);
 
             g_gif.preg_index++;
             if (g_gif.preg_index >= g_gif.nreg) {
