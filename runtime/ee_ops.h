@@ -11,6 +11,8 @@
 #include "ee_core.h"
 #include "vu.h"
 
+#include <math.h>
+
 /* ------------------------------------------------------------- registers */
 
 static inline u64 ee_rd(EE_Core* c, u32 n)       { return c->r[n & 31]; }
