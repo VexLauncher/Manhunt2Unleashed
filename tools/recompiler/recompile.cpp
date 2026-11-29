@@ -429,7 +429,6 @@ static void emit_function(u32 entry, const std::set<u32>& addrs)
         if (k.indirect) {
             /* jr / jalr: capture the target before the delay slot runs. */
             fprintf(g_out, "    _tgt = (u32)ee_rd(c, %u);\n", in.rs);
-            if (k.link) fprintf(g_out, "    _tgt = (u32)ee_rd(c, %u);\n", in.rs);
 
             if (ds < last || addrs.count(ds)) {
                 consumed.insert(ds);
@@ -438,7 +437,8 @@ static void emit_function(u32 entry, const std::set<u32>& addrs)
                 emit_insn(ds, dsi);
             }
 
-            if (k.link) fprintf(g_out, "    ee_wr(c, 31, 0x%08Xu);\n", a + 8);
+            /* jalr links into $rd; jr links nowhere. */
+            if (k.link) fprintf(g_out, "    ee_wr(c, %u, 0x%08Xu);\n", in.rd, a + 8);
             fprintf(g_out, "    c->pc = _tgt; c->npc = _tgt + 4; return;\n");
             continue;
         }
@@ -517,8 +517,9 @@ static void emit_function(u32 entry, const std::set<u32>& addrs)
                 if (addrs.count(t)) fprintf(g_out, "        goto L_%08X;\n", t);
                 else fprintf(g_out, "        c->pc = 0x%08Xu; c->npc = 0x%08Xu; return;\n", t, t + 4);
                 fprintf(g_out, "    }\n");
-                /* Not taken: skip the delay slot. */
-                fprintf(g_out, "    goto L_%08X;\n", a + 8);
+                /* Not taken: skip the delay slot and fall through. */
+                if (addrs.count(a + 8)) fprintf(g_out, "    goto L_%08X;\n", a + 8);
+                else fprintf(g_out, "    c->pc = 0x%08Xu; c->npc = 0x%08Xu; return;\n", a + 8, a + 12);
             } else {
                 if (addrs.count(ds)) {
                     consumed.insert(ds);
