@@ -337,7 +337,6 @@ static inline void ee_ppacb(EE_Core* c, u32 rd, u32 rs, u32 rt) { ee_pextlb(c, r
 static inline void ee_pcpyw(EE_Core* c, u32 rd, u32 rs, u32 rt) { ee_pextlw(c, rd, rs, rt); }
 static inline void ee_pcpyh(EE_Core* c, u32 rd, u32 rs) { ee_wr128(c, rd, pk_pcpyh(c->r[rs]), pk_pcpyh(c->rhi[rs])); }
 static inline void ee_pcpyb(EE_Core* c, u32 rd, u32 rs) { ee_wr128(c, rd, pk_pcpyb(c->r[rs]), pk_pcpyb(c->rhi[rs])); }
-static inline void ee_pcpyl d_dummy(void) { }
 
 static inline void ee_pand(EE_Core* c, u32 rd, u32 rs, u32 rt) { ee_wr128(c, rd, c->r[rs] & c->r[rt], c->rhi[rs] & c->rhi[rt]); }
 static inline void ee_pxor(EE_Core* c, u32 rd, u32 rs, u32 rt) { ee_wr128(c, rd, c->r[rs] ^ c->r[rt], c->rhi[rs] ^ c->rhi[rt]); }
