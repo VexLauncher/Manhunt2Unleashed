@@ -21,6 +21,7 @@ RUNTIME_SRC = \
 	runtime/log.cpp \
 	runtime/elf_loader.cpp \
 	runtime/ee_memory.cpp \
+	runtime/ee_devices.cpp \
 	runtime/ee_interp.cpp \
 	runtime/ee_run.cpp \
 	runtime/gs.cpp \
