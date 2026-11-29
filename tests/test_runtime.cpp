@@ -82,26 +82,36 @@ static void test_mmi(void)
 {
     EE_Core* c = ee_create();
 
-    /* paddw: four signed 16-bit lanes across the 128-bit register pair. */
-    c->r[1]    = 0x0002000100000002ULL;   /* lanes (lo->hi): 2, 0, 1, 2 */
+    /* paddw: four signed 32-bit word lanes across the 128-bit register pair.
+     * (PADDW is word-sized; PADDH is the halfword variant, checked below.) */
+    c->r[1]    = 0x0002000100000002ULL;   /* words (lo->hi): 2, 0x00020001 */
     c->rhi[1]  = 0x00040003ULL;
     c->r[2]    = 0x0001000100000001ULL;
     c->rhi[2]  = 0x00000001ULL;
     ee_paddw(c, 3, 1, 2);
-    CHECK((c->r[3] & 0xFFFF) == 3, "mmi: paddw low lane");
-    CHECK(((c->r[3] >> 16) & 0xFFFF) == 2, "mmi: paddw second lane");
-    CHECK((c->r[3] >> 32) == 3, "mmi: paddw third lane");
-    CHECK((c->rhi[3] & 0xFFFF) == 4, "mmi: paddw high register lane");
-    CHECK(((c->rhi[3] >> 16) & 0xFFFF) == 4, "mmi: paddw high register top lane");
+    CHECK((c->r[3] & 0xFFFFFFFFULL) == 3, "mmi: paddw low word 2+1=3");
+    CHECK((c->r[3] >> 32) == 0x00030002ULL, "mmi: paddw second word 0x00020001+0x00010001");
+    CHECK((c->rhi[3] & 0xFFFFFFFFULL) == 0x00040004ULL, "mmi: paddw high word 0x00040003+1");
+    CHECK((c->rhi[3] >> 32) == 0, "mmi: paddw high register top word");
 
-    /* psubw: subtraction, including a negative result. */
+    /* paddh: eight signed 16-bit lanes, covering the halfword path. */
+    c->r[20]   = 0x0002000100000002ULL;   /* halfwords (lo->hi): 2, 1, 2, 0 */
+    c->rhi[20] = 0;
+    c->r[21]   = 0x0001000100000001ULL;
+    c->rhi[21] = 0;
+    ee_paddh(c, 22, 20, 21);
+    CHECK((c->r[22] & 0xFFFF) == 3, "mmi: paddh low halfword 2+1=3");
+    CHECK(((c->r[22] >> 16) & 0xFFFF) == 2, "mmi: paddh second halfword 1+1=2");
+    CHECK(((c->r[22] >> 32) & 0xFFFF) == 3, "mmi: paddh third halfword 2+1=3");
+
+    /* psubw: 32-bit word subtraction, including a negative result. */
     c->r[4] = 0x0005000500050005ULL;
     c->rhi[4] = 0;
     c->r[5] = 0x0003000700000002ULL;
     c->rhi[5] = 0;
     ee_psubw(c, 6, 4, 5);
-    CHECK((c->r[6] & 0xFFFF) == 3, "mmi: psubw low lane 5-2=3");
-    CHECK(((c->r[6] >> 16) & 0xFFFF) == 0xFFFE, "mmi: psubw negative lane 5-7=-2");
+    CHECK((c->r[6] & 0xFFFFFFFFULL) == 0x00050003ULL, "mmi: psubw low word 0x00050005-2");
+    CHECK((c->r[6] >> 32) == 0x0001FFFEULL, "mmi: psubw negative word 0x00050005-0x00030007");
 
     /* pand / por operate on the full 128 bits. */
     c->r[7] = 0xF0F0F0F0F0F0F0F0ULL;
