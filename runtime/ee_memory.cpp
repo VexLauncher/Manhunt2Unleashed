@@ -152,24 +152,26 @@ u32 ee_translate(EE_Core* c, u32 vaddr, int write)
     u32 vpn = vaddr >> 13;
     for (int i = 0; i < EE_TLB_ENTRIES; i++) {
         EETlbEntry* e = &c->tlb[i];
-        if (!e->valid) continue;
+        if (!e->ps) continue;
         u32 maskbits = (e->ps >> 13) - 1u;
         if (((vpn ^ e->vpn2) & ~maskbits) != 0) continue;
-        if (write && !e->dirty) continue;
-        u32 half = (e->ps >> 1);
-        u32 pfn = (vaddr & half) ? ((e->entrylo1_hi) ? 0 : 0) : 0; /* replaced below */
-        (void)pfn;
-        break;
+        int odd = (vaddr & (e->ps >> 1)) ? 1 : 0;
+        if (odd) {
+            if (!e->valid1 || (write && !e->dirty1)) continue;
+        } else {
+            if (!e->valid0 || (write && !e->dirty0)) continue;
+        }
+        u32 pfn = odd ? e->pfn1 : e->pfn0;
+        return (pfn << 12) | (vaddr & (e->ps - 1u));
     }
 
-    /* No TLB support in the direct path: fall back to identity mapping for the
-     * low 32 MB, which is what unmapped kuseg code uses on this platform. */
+    /* No matching entry: identity map the low 32 MB, which is what unmapped
+     * kuseg code uses on this platform. Anything else is a genuine TLB miss
+     * that the retail game never performs on the paths we execute. */
     if (vaddr < EE_RAM_SIZE) return vaddr;
 
-    static int warned = 0;
-    if (!warned) {
+    if (log_ratelimit("ee_unmapped", 8)) {
         LOGW("unmapped kuseg access at %08X (no TLB entry); treating as identity", vaddr);
-        warned = 1;
     }
     return vaddr & 0x1FFFFFFFu;
 }

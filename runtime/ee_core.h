@@ -42,12 +42,12 @@ typedef struct EE_Core EE_Core;
 
 typedef struct EETlbEntry {
     u32 vpn2;      /* vaddr >> 13 */
-    u32 pfn;       /* phys  >> 12 */
+    u32 pfn0, pfn1;/* phys >> 12, even and odd page halves */
     u32 asid;
     u32 mask;      /* page mask register value */
     u32 ps;        /* page size in bytes */
-    int valid;
-    int dirty;
+    int valid0, valid1;
+    int dirty0, dirty1;
 } EETlbEntry;
 
 /* Timers: four EE timers with count/compare/mode. */
