@@ -25,7 +25,10 @@ def r_type(rs, rt, rd, sa, funct):
 
 
 def i_type(op, rs, rt, imm):
-    return (op << 26) | (rs << 16) | (rt << 21) | (imm & 0xFFFF)
+    # MIPS I-type: op | rs(25:21) | rt(20:16) | imm. Getting these two fields
+    # the wrong way round silently redirects every addiu/lw/sw to the wrong
+    # register, so keep rs and rt in their architectural positions.
+    return (op << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
 
 
 def j_type(op, target):
