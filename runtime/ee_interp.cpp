@@ -66,7 +66,7 @@ static void ee_cop2(EE_Core* c, u32 pc, const MipsInsn* in)
     case C2_SPECIAL2:
         break;      /* macro instruction, handled below */
     default:
-        LOG_WARN("COP2 rs=0x%02X unsupported at %08X", in->rs, pc);
+        LOGW("COP2 rs=0x%02X unsupported at %08X", in->rs, pc);
         return;
     }
 
@@ -102,7 +102,7 @@ static void ee_cop2(EE_Core* c, u32 pc, const MipsInsn* in)
         case 0x35: vu0_vior(c, fd, fs, ft); break;
         case 0x38: vu0_vcallms(c, (fs << 4) | (ft & 0xF)); break;
         default:
-            LOG_WARN("COP2 macro funct=0x%02X mask=0x%X not implemented at %08X (raw %08X)",
+            LOGW("COP2 macro funct=0x%02X mask=0x%X not implemented at %08X (raw %08X)",
                      in->funct, mask, pc, in->raw);
             break;
         }
@@ -402,7 +402,6 @@ int ee_step_interp(EE_Core* c)
     case OP_SDC1: ee_sdc1(c, in.rt, in.rs, in.simm); break;
 
     case OP_CACHE:
-    case 0x2F:
         /* Cache maintenance is a no-op on a cached, coherent host. */
         break;
 

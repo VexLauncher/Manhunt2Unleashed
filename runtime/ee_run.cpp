@@ -20,7 +20,7 @@ __attribute__((weak))
 void ee_register_generated_blocks(EE_Core* c)
 {
     (void)c;
-    LOG_WARN("no generated blocks linked: running fully interpreted");
+    LOGW("no generated blocks linked: running fully interpreted");
 }
 
 void ee_trap_unsupported(EE_Core* c, u32 pc, u32 insn)
@@ -28,7 +28,7 @@ void ee_trap_unsupported(EE_Core* c, u32 pc, u32 insn)
     c->unsupported_insn_count++;
     c->last_unsupported_pc   = pc;
     c->last_unsupported_insn = insn;
-    LOG_ERROR("unsupported instruction %08X at %08X", insn, pc);
+    LOGE("unsupported instruction %08X at %08X", insn, pc);
     /* Continuing would silently corrupt state, so stop and report instead. */
     c->running   = 0;
     c->exit_code = 2;

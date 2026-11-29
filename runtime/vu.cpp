@@ -351,7 +351,7 @@ void vu1_execute(EE_Core* c, int cycles)
         case 0x2E: for (int i = 0; i < 4; i++) if (mask & (1u << i)) v->vf[fd][i] = v->vf[fs][i] - v->vf[ft][i]; break;
         case 0x2F: for (int i = 0; i < 4; i++) if (mask & (1u << i)) v->vf[fd][i] = v->vf[fs][i] < v->vf[ft][i] ? v->vf[fs][i] : v->vf[ft][i]; break;
         default:
-            LOG_WARN("VU1 opcode 0x%02X at %u not implemented; halting VU1", op, pc);
+            LOGW("VU1 opcode 0x%02X at %u not implemented; halting VU1", op, pc);
             v->running = 0;
             return;
         }

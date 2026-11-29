@@ -357,7 +357,7 @@ static void device_write32(EE_Core* c, u32 paddr, u32 value)
     /* GS general registers are write-only through the GIF, but a CPU write to
      * 0x12001000+ is legal; forward it. */
     if (paddr >= 0x12001000u && paddr < 0x12002000u) {
-        gs_write_register_direct(c->gs, paddr - 0x12001000u, value);
+        gs_write_privileged(c->gs, paddr - 0x12001000u, value);
         return;
     }
     if (paddr >= 0x10002000u && paddr < 0x10003000u) return; /* IPU stub */
@@ -591,7 +591,7 @@ static void gif_process(EE_Core* c)
 
             u32 nloop = lo & 0x7FFF;
             u32 eop   = (lo >> 15) & 1;
-            u32 pre   = (lo >> 46) & 1;
+            u32 pre   = (hi >> 14) & 1;
             (void)eop; (void)pre;
             u32 nreg  = (lo >> 28) & 0xF;
             if (nreg == 0) nreg = 16;
@@ -617,7 +617,7 @@ static void gif_process(EE_Core* c)
             memmove(g_gif.fifo, g_gif.fifo + 2, (g_gif.count - 2) * sizeof(u32));
             g_gif.count -= 2;
             (void)need;
-            gs_write_gif_register(c->gs, reg, value);
+            gs_write_gif(c->gs, reg, value);
 
             g_gif.preg_index++;
             if (g_gif.preg_index >= g_gif.nreg) {

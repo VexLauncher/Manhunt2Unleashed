@@ -214,25 +214,26 @@ static bool emit_simple(u32 pc, const MipsInsn& in)
     case OP_CACHE: return true;   /* coherent host: nothing to do */
 
     case OP_COP1:
+        /* COP1 field layout: rt = ft, rd = fs, sa = fd. */
         switch (in.rs) {
-        case C1_MFC1: fprintf(g_out, "    ee_wr(c, %u, (u64)ee_mfc1(c, %u));\n", in.rt, in.fs_field); return true;
-        case C1_MTC1: fprintf(g_out, "    ee_mtc1(c, %u, ee_rd(c, %u));\n", in.fs_field, in.rt); return true;
-        case C1_CFC1: fprintf(g_out, "    ee_wr(c, %u, (u64)ee_cfc1(c, %u));\n", in.rt, in.fs_field); return true;
-        case C1_CTC1: fprintf(g_out, "    ee_ctc1(c, %u, (u32)ee_rd(c, %u));\n", in.fs_field, in.rt); return true;
+        case C1_MFC1: fprintf(g_out, "    ee_wr(c, %u, (u64)ee_mfc1(c, %u));\n", in.rt, in.rd); return true;
+        case C1_MTC1: fprintf(g_out, "    ee_mtc1(c, %u, ee_rd(c, %u));\n", in.rd, in.rt); return true;
+        case C1_CFC1: fprintf(g_out, "    ee_wr(c, %u, (u64)ee_cfc1(c, %u));\n", in.rt, in.rd); return true;
+        case C1_CTC1: fprintf(g_out, "    ee_ctc1(c, %u, (u32)ee_rd(c, %u));\n", in.rd, in.rt); return true;
         case C1_S:
             switch (in.funct) {
-            case S1_ADD:   fprintf(g_out, "    ee_fpu_add(c, %u, %u, %u);\n", in.sa, in.ft, in.fs_field); return true;
-            case S1_SUB:   fprintf(g_out, "    ee_fpu_sub(c, %u, %u, %u);\n", in.sa, in.ft, in.fs_field); return true;
-            case S1_MUL:   fprintf(g_out, "    ee_fpu_mul(c, %u, %u, %u);\n", in.sa, in.ft, in.fs_field); return true;
-            case S1_DIV:   fprintf(g_out, "    ee_fpu_div(c, %u, %u, %u);\n", in.sa, in.ft, in.fs_field); return true;
-            case S1_SQRT:  fprintf(g_out, "    ee_fpu_sqrt(c, %u, %u);\n", in.sa, in.ft); return true;
-            case S1_ABS:   fprintf(g_out, "    ee_fpu_abs(c, %u, %u);\n", in.sa, in.fs_field); return true;
-            case S1_MOV:   fprintf(g_out, "    ee_fpu_mov(c, %u, %u);\n", in.sa, in.fs_field); return true;
-            case S1_NEG:   fprintf(g_out, "    ee_fpu_neg(c, %u, %u);\n", in.sa, in.fs_field); return true;
-            case S1_MAX:   fprintf(g_out, "    ee_fpu_max(c, %u, %u, %u);\n", in.sa, in.ft, in.fs_field); return true;
-            case S1_MIN:   fprintf(g_out, "    ee_fpu_min(c, %u, %u, %u);\n", in.sa, in.ft, in.fs_field); return true;
-            case S1_CVTW:  fprintf(g_out, "    ee_fpu_cvt_w(c, %u, %u);\n", in.sa, in.fs_field); return true;
-            case S1_CVT:   fprintf(g_out, "    ee_fpu_cvt_s(c, %u, %u);\n", in.sa, in.fs_field); return true;
+            case S1_ADD:   fprintf(g_out, "    ee_fpu_add(c, %u, %u, %u);\n", in.sa, in.rd, in.rt); return true;
+            case S1_SUB:   fprintf(g_out, "    ee_fpu_sub(c, %u, %u, %u);\n", in.sa, in.rd, in.rt); return true;
+            case S1_MUL:   fprintf(g_out, "    ee_fpu_mul(c, %u, %u, %u);\n", in.sa, in.rd, in.rt); return true;
+            case S1_DIV:   fprintf(g_out, "    ee_fpu_div(c, %u, %u, %u);\n", in.sa, in.rd, in.rt); return true;
+            case S1_SQRT:  fprintf(g_out, "    ee_fpu_sqrt(c, %u, %u);\n", in.sa, in.rt); return true;
+            case S1_ABS:   fprintf(g_out, "    ee_fpu_abs(c, %u, %u);\n", in.sa, in.rd); return true;
+            case S1_MOV:   fprintf(g_out, "    ee_fpu_mov(c, %u, %u);\n", in.sa, in.rd); return true;
+            case S1_NEG:   fprintf(g_out, "    ee_fpu_neg(c, %u, %u);\n", in.sa, in.rd); return true;
+            case S1_MAX:   fprintf(g_out, "    ee_fpu_max(c, %u, %u, %u);\n", in.sa, in.rd, in.rt); return true;
+            case S1_MIN:   fprintf(g_out, "    ee_fpu_min(c, %u, %u, %u);\n", in.sa, in.rd, in.rt); return true;
+            case S1_CVTW:  fprintf(g_out, "    ee_fpu_cvt_w(c, %u, %u);\n", in.sa, in.rd); return true;
+            case S1_CVT:   fprintf(g_out, "    ee_fpu_cvt_s(c, %u, %u);\n", in.sa, in.rd); return true;
             default: break;
             }
             break;
