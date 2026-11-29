@@ -361,8 +361,8 @@ static bool emit_simple(u32 pc, const MipsInsn& in)
         case 0x09:
             switch (in.sa) {
             case 0x00: fprintf(g_out, "    ee_pmaddw(c, %u, %u, %u);\n", in.rd, in.rs, in.rt); return true;
-            case 0x04: fprintf(g_out, "    ee_psllw(c, %u, %u, %u);\n", in.rd, in.rt, in.rs); return true;
-            case 0x05: fprintf(g_out, "    ee_psrlw(c, %u, %u, %u);\n", in.rd, in.rt, in.rs); return true;
+            case 0x04: fprintf(g_out, "    ee_psllw(c, %u, %u, %u);\n", in.rd, in.rt, in.sa); return true;
+            case 0x05: fprintf(g_out, "    ee_psrlw(c, %u, %u, %u);\n", in.rd, in.rt, in.sa); return true;
             case 0x0C: fprintf(g_out, "    ee_pand(c, %u, %u, %u);\n", in.rd, in.rs, in.rt); return true;
             case 0x0D: fprintf(g_out, "    ee_pxor(c, %u, %u, %u);\n", in.rd, in.rs, in.rt); return true;
             default: break;
