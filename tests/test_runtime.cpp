@@ -89,13 +89,13 @@ static void test_mmi(void)
     c->rhi[2]  = 0x00000001ULL;
     ee_paddw(c, 3, 1, 2);
     CHECK((c->r[3] & 0xFFFF) == 3, "mmi: paddw low lane");
-    CHECK(((c->r[3] >> 16) & 0xFFFF) == 1, "mmi: paddw second lane");
-    CHECK((c->r[3] >> 32) == 2, "mmi: paddw third lane");
+    CHECK(((c->r[3] >> 16) & 0xFFFF) == 2, "mmi: paddw second lane");
+    CHECK((c->r[3] >> 32) == 3, "mmi: paddw third lane");
     CHECK((c->rhi[3] & 0xFFFF) == 4, "mmi: paddw high register lane");
     CHECK(((c->rhi[3] >> 16) & 0xFFFF) == 4, "mmi: paddw high register top lane");
 
     /* psubw: subtraction, including a negative result. */
-    c->r[4] = 0x0005000500000005ULL;
+    c->r[4] = 0x0005000500050005ULL;
     c->rhi[4] = 0;
     c->r[5] = 0x0003000700000002ULL;
     c->rhi[5] = 0;

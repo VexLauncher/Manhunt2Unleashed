@@ -101,8 +101,8 @@ static void gs_draw_triangle(GS* gs, const GSVertex* a, const GSVertex* b, const
     float area;
     int   x0, y0, x1, y1;
     u32   prim = gs->regs[R_PRIM] & 0xFFFFFFFFu;
-    int   tme  = (prim >> 7) & 1;
-    int   abe  = (prim >> 9) & 1;
+    int   tme  = (prim >> 4) & 1;   /* PRIM.TME */
+    int   abe  = (prim >> 6) & 1;   /* PRIM.ABE */
     int   ztest = (gs->regs[R_TEST_1] >> 17) & 1;
 
     if (b->x < minx) minx = b->x;
@@ -114,7 +114,7 @@ static void gs_draw_triangle(GS* gs, const GSVertex* a, const GSVertex* b, const
     if (b->y > maxy) maxy = b->y;
     if (c->y > maxy) maxy = c->y;
 
-    area = (b->x - a->x) * (c->y - a->y) - (c->y - a->y) * (b->x - a->x);
+    area = (b->x - a->x) * (c->y - a->y) - (c->x - a->x) * (b->y - a->y);
     if (fabsf(area) < 1e-6f) return;
 
     x0 = (int)floorf(minx); if (x0 < 0) x0 = 0;
@@ -224,15 +224,16 @@ void gs_write_register(GS* gs, u32 reg, u64 value)
 
     switch (reg) {
     case R_XYZ2: {
-        GSVertex v = gs->vqueue[gs->vcount < 3 ? gs->vcount : 2];
-        /* Keep the accumulated colour/uv from the current vertex slot. */
-        static GSVertex cur;
-        v = cur;
-        v.x = (float)((s32)((value & 0xFFFF) << 16) >> 20) + (float)((value >> 4) & 0xF) / 16.0f;
-        v.y = (float)((s32)(((value >> 16) & 0xFFFF) << 16) >> 20) + (float)((value >> 20) & 0xF) / 16.0f;
-        v.z = (float)((value >> 32) & 0xFFFFFF) / 16777215.0f;
+        /* The in-progress vertex accumulates in slot 2: RGBAQ and ST store
+         * their state there, so the XYZ write has to read that same slot.
+         * (It previously copied from a function-static scratch vertex, which
+         * both discarded the colour/UV and leaked state between GS instances.) */
+        GSVertex* v = &gs->vqueue[2];
+        v->x = (float)((s32)((value & 0xFFFF) << 16) >> 20) + (float)((value >> 4) & 0xF) / 16.0f;
+        v->y = (float)((s32)(((value >> 16) & 0xFFFF) << 16) >> 20) + (float)((value >> 20) & 0xF) / 16.0f;
+        v->z = (float)((value >> 32) & 0xFFFFFF) / 16777215.0f;
         gs->regs[reg] = value;
-        gs_emit_vertex(gs, &v);
+        gs_emit_vertex(gs, v);
         return;
     }
     case R_RGBAQ: {
